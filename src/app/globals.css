@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Chiti UDS v3-aligned tokens (local source-of-truth for this app).
+  Brand mapping (SOT): warm cream canvas, deep evergreen primary, terracotta accent.
+*/
+:root {
+  --bg-canvas: 42 33% 97%;
+  --bg-surface: 40 30% 99%;
+  --bg-elevated: 0 0% 100%;
+  --text-primary: 155 28% 14%;
+  --text-muted: 155 10% 38%;
+  --accent-primary: 156 42% 23%;
+  --accent-primary-ink: 45 40% 98%;
+  --accent-warm: 18 62% 52%;
+  --border-subtle: 150 12% 82%;
+  --status-danger: 4 72% 45%;
+  --status-success: 152 45% 34%;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(20, 33, 28, 0.06), 0 1px 1px rgba(20, 33, 28, 0.04);
+  --shadow-md: 0 8px 24px rgba(20, 33, 28, 0.08);
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --font-sans: "Avenir Next", "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
+}
+
+* { border-color: hsl(var(--border-subtle)); }
+html { scroll-behavior: smooth; }
+body {
+  color: hsl(var(--text-primary));
+  background: hsl(var(--bg-canvas));
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  h1,h2,h3 { letter-spacing: -0.015em; line-height: 1.15; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid hsl(var(--accent-primary));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-shell { @apply mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8; }
+  .surface-card { @apply rounded-lg border bg-surface shadow-sm; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors duration-150; }
+  .btn-primary { @apply btn bg-primary text-primary-ink hover:bg-primary/90; }
+  .btn-secondary { @apply btn border bg-elevated text-ink hover:bg-canvas; }
+  .btn-accent { @apply btn bg-accent text-white hover:bg-accent/90; }
+  .chip { @apply inline-flex items-center rounded-full border bg-elevated px-3 py-1 text-xs font-medium text-muted; }
+  .field { @apply flex w-full min-h-11 rounded-md border bg-elevated px-3 py-2 text-sm placeholder:text-muted/70; }
+  .label { @apply text-sm font-medium text-ink; }
+  .muted { @apply text-sm text-muted; }
+  .section { @apply py-12 sm:py-16; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -26,6 +26,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <Link href="/cart" className="btn-secondary hidden sm:inline-flex">Cart</Link>
           <Link href="/account" className="btn-secondary hidden sm:inline-flex">My account</Link>
           <ButtonLink href="/service-area" className="hidden sm:inline-flex">Check service area</ButtonLink>
         </div>

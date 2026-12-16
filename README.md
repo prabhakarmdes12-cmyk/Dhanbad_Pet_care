@@ -4,7 +4,13 @@ Public web app for Dhanbad PetCare (R1 pilot foundation). Built from Dhanbad_Pet
 
 ## Status
 - M1 foundation: public shell, tokenized UI, route map, config/feature flags.
+- Workflow routes are scaffolded but feature-gated (cart/checkout/orders/account/booking/membership).
 - No real bookings, payments, medical records, or partner claims are enabled.
+
+## Setup
+1. `npm install`
+2. Copy `.env.example` to `.env.local` (keep secrets server-only).
+3. `npm run dev`
 
 ## Commands
 - 

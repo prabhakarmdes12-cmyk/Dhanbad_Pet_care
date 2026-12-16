@@ -23,6 +23,13 @@ export const navItems = [
   { href: "/help", label: "Help" },
 ] as const;
 
+export const accountNavItems = [
+  { href: "/account", label: "Account" },
+  { href: "/account/pets", label: "My pets" },
+  { href: "/account/appointments", label: "Appointments" },
+  { href: "/account/orders", label: "Orders" },
+] as const;
+
 export const mobileNavItems = [
   { href: "/", label: "Home" },
   { href: "/care", label: "Care" },

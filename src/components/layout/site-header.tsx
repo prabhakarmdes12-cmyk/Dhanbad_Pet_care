@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { navItems, site } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/button-link";
+import { BrandMark } from "./brand-mark";
 
 export function SiteHeader() {
   return (
@@ -11,7 +12,7 @@ export function SiteHeader() {
       <div className="container-shell flex min-h-16 items-center justify-between gap-4 py-3">
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-primary">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-ink">DP</span>
+            <BrandMark />
             <span className="text-lg">{site.name}</span>
           </Link>
           <span className="hidden rounded-full border bg-elevated px-3 py-1 text-xs text-muted md:inline-flex">

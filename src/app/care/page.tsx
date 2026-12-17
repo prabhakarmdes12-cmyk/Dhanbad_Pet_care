@@ -92,7 +92,7 @@ export default function CarePage() {
           <div className="mt-14">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="eyebrow">Pilot directory</p>
+                <p className="eyebrow">Dhanbad directory</p>
                 <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Registered vets (demo)</h2>
               </div>
               <span className="chip-demo">Demo listings</span>

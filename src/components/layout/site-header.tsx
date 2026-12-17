@@ -35,8 +35,9 @@ export function SiteHeader() {
       <div className="container-shell flex min-h-16 items-center justify-between gap-4 py-3">
         <div className="flex items-center gap-3">
           <Logo />
-          <span className="hidden rounded-full border bg-elevated px-3 py-1 text-xs text-muted md:inline-flex">
-            Dhanbad only
+          <span className="hidden items-center gap-2 rounded-full border bg-elevated px-3 py-1 text-xs font-semibold text-muted md:inline-flex">
+            <span className="live-dot inline-block h-2 w-2 rounded-full bg-success" aria-hidden />
+            Serving Dhanbad
           </span>
         </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">

@@ -90,7 +90,7 @@ export async function getDashboard(userId: string): Promise<DashboardData> {
       mode: a.mode,
       status: a.status,
       statusLabel: statusChip[a.status].label,
-      vetName: vet?.name ?? "Pilot vet",
+      vetName: vet?.name ?? "Local vet",
       petName: pet?.name ?? "Pet",
     };
   }
@@ -120,7 +120,7 @@ export async function getDashboard(userId: string): Promise<DashboardData> {
           at: a.updatedAt,
           kind: "appointment",
           title: days <= 0 ? "Visit is today" : `Visit in ${days} day${days === 1 ? "" : "s"}`,
-          body: `${a.ref} · ${vet?.name ?? "Pilot vet"} · ${formatTime12(a.slot)}`,
+          body: `${a.ref} · ${vet?.name ?? "Local vet"} · ${formatTime12(a.slot)}`,
           href: `/account/appointments/${a.id}`,
           action: "View details",
         });
@@ -155,7 +155,7 @@ export async function getDashboard(userId: string): Promise<DashboardData> {
         id: `appt-h-${a.id}-${h.status}-${h.at}`,
         at: h.at,
         title: `Appointment ${statusChip[h.status].label.toLowerCase()}`,
-        detail: `${a.ref} · ${vet?.name ?? "Pilot vet"}`,
+        detail: `${a.ref} · ${vet?.name ?? "Local vet"}`,
         href: `/account/appointments/${a.id}`,
       });
     }

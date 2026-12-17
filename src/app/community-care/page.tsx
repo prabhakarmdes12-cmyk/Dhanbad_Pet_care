@@ -18,7 +18,7 @@ export default function CommunityCarePage() {
         </div>
         <div className="surface-card p-6">
           <h2 className="font-semibold">Local contacts</h2>
-          <p className="mt-2 text-sm text-muted">Verified local veterinary/animal welfare contacts will be listed here before launch with date of verification. This pilot build does not publish unverified numbers.</p>
+          <p className="mt-2 text-sm text-muted">Verified local veterinary/animal welfare contacts will be listed here before launch with date of verification. We do not publish unverified numbers.</p>
         </div>
       </div>
     </PageShell>

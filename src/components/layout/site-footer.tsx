@@ -73,7 +73,7 @@ export function SiteFooter() {
       </div>
       <div className="container-shell flex flex-col gap-3 border-t py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
-          © {new Date().getFullYear()} {site.name}. Dhanbad, Jharkhand. Informational pilot build; no real transactions enabled.
+          © {new Date().getFullYear()} {site.name}. Dhanbad, Jharkhand. Pay on delivery only.
         </p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1">
           {legalLinks.map((l) => (

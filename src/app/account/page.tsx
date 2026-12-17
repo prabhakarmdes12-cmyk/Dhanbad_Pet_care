@@ -89,7 +89,7 @@ export default async function AccountPage({
                 <ShieldCheck size={13} aria-hidden /> Contact verified
               </span>
             ) : null}
-            <span className="chip">Dhanbad pilot</span>
+            <span className="chip">Serving Dhanbad</span>
           </div>
         </div>
 

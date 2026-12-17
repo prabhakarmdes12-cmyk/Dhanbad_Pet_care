@@ -13,7 +13,7 @@ const areaDots: { name: string; cx: number; cy: number }[] = [
 
 function CoverageMap() {
   return (
-    <svg viewBox="0 0 300 240" role="img" aria-label="Illustrative pilot coverage map centred on Dhanbad" className="w-full">
+    <svg viewBox="0 0 300 240" role="img" aria-label="Illustration of our coverage around Dhanbad" className="w-full">
       <rect width="300" height="240" fill="hsl(var(--bg-canvas))" rx="12" />
       {/* radius rings */}
       {[44, 78, 112].map((r) => (
@@ -43,7 +43,7 @@ function CoverageMap() {
         </g>
       ))}
       <text x="150" y="228" textAnchor="middle" fontSize="9.5" fill="hsl(var(--text-muted))">
-        Illustrative only · {publicConfig.coverage.radiusKm} km manual-radius pilot
+        Illustrative only · {publicConfig.coverage.radiusKm} km service radius
       </text>
     </svg>
   );
@@ -54,7 +54,7 @@ export default function ServiceAreaPage() {
     <PageShell
       eyebrow="Coverage"
       title="Check if we can serve your address"
-      description="Dhanbad-only pilot. We confirm eligibility manually before accepting any paid delivery or home-visit request."
+      description="Dhanbad-only service. We confirm eligibility manually before accepting any paid delivery or home-visit request."
     >
       <div className="grid gap-6 lg:grid-cols-[1fr_.9fr]">
         <form className="surface-card p-6" action="#" method="post">
@@ -70,7 +70,7 @@ export default function ServiceAreaPage() {
         <div className="space-y-4">
           <div className="surface-card overflow-hidden p-6">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-base font-bold">Pilot coverage radius</h2>
+              <h2 className="text-base font-bold">Coverage radius</h2>
               <span className="chip">{publicConfig.coverage.radiusKm} km radius</span>
             </div>
             <div className="mt-4 overflow-hidden rounded-xl border">
@@ -81,7 +81,7 @@ export default function ServiceAreaPage() {
             </p>
           </div>
           <div className="surface-card p-6">
-            <h2 className="text-base font-bold">Pilot candidate areas</h2>
+            <h2 className="text-base font-bold">Areas we serve</h2>
             <ul className="mt-3 grid grid-cols-2 gap-2 text-sm text-muted">
               {publicConfig.coverage.candidateAreas.map((a) => (
                 <li key={a} className="rounded-md border bg-canvas px-3 py-2">{a}</li>

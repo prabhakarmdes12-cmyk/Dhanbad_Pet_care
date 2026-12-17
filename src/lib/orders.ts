@@ -48,7 +48,7 @@ export function buildQuote(items: QuoteItem[], locality: string): QuoteResult {
     return {
       ok: false,
       code: "OUT_OF_COVERAGE",
-      message: `Delivery is limited to pilot areas: ${publicConfig.coverage.candidateAreas.join(", ")}.`,
+      message: `Delivery is limited to our service areas: ${publicConfig.coverage.candidateAreas.join(", ")}.`,
     };
   }
 

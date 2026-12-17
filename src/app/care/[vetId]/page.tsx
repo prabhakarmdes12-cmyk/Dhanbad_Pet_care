@@ -78,7 +78,7 @@ export default function VetDetailPage({ params }: { params: { vetId: string } })
                 <MapPin size={17} className="text-accent" aria-hidden /> Coverage
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Home visits (where offered) are restricted to pilot candidate areas and confirmed by
+                Home visits (where offered) are restricted to our service areas and confirmed by
                 address before any paid request. Clinic visits are arranged at the confirmed slot.
               </p>
             </div>
@@ -87,7 +87,7 @@ export default function VetDetailPage({ params }: { params: { vetId: string } })
               <div>
                 <h2 className="text-sm font-bold text-amber-900">Why this says “Demo”</h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-amber-900/85">
-                  Partner onboarding and credential verification (WF04) are not shipped. These pilot
+                  Partner onboarding and credential verification (WF04) are not shipped. These early
                   listings are seeded demo data — no real vet is listed, paid, or contacted by this build.
                 </p>
               </div>

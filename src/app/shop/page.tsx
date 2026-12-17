@@ -26,7 +26,7 @@ export default function ShopPage() {
         <div className="surface-card p-6">
           <h2 className="text-base font-bold">Why prices look provisional</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            The catalogue above is <span className="chip-demo mr-1">Demo</span> seed data for this pilot build.
+            The catalogue above is <span className="chip-demo mr-1">Demo</span> seed data while partner verification completes.
             Real products, pack sizes, MRP, seller details, and stock are published only after shop onboarding
             and SKU review.
           </p>

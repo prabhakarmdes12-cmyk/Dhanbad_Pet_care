@@ -23,7 +23,7 @@ export default async function MyPetsPage() {
     <PageShell
       eyebrow="My pets"
       title="Your pets"
-      description="Household pet profiles for the Dhanbad pilot. Details power appointment requests and — once enabled — care reminders."
+      description="Household pet profiles for your home. Details power appointment requests and — once enabled — care reminders."
       actions={<ButtonLink href="/account/pets/new">Add pet</ButtonLink>}
     >
       {pets.length === 0 ? (

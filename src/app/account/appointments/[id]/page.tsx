@@ -93,7 +93,7 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
     { icon: Clock, label: "Time", value: `${formatTime12(appt.slot)} (30 mins)` },
     appt.mode === "clinic"
       ? { icon: MapPin, label: "Clinic", value: `${vet.clinic} — ${vet.area}, Dhanbad` }
-      : { icon: Home, label: "Locality", value: `${appt.locality} (pilot area)` },
+      : { icon: Home, label: "Locality", value: `${appt.locality} (in our area)` },
     { icon: Phone, label: "Clinic contact", value: "Published at launch" },
     ...(appt.reason
       ? [{ icon: ClipboardList, label: "Reason", value: appt.reason }]
@@ -130,7 +130,7 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
               <StateCard
                 tone="warning"
                 title="Awaiting partner confirmation"
-                body="Your request is with the pilot partner. Demo partners confirm automatically about 45 seconds after a request — or use the demo controls on this page."
+                body="Your request is with your partner. Demo partners confirm automatically about 45 seconds after a request — or use the demo controls on this page."
               />
             </div>
           ) : null}

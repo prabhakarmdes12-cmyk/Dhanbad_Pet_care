@@ -121,7 +121,7 @@ export function AddPetWizard() {
               onChange={(v) => setType(v as PetType)}
               icon={<Dog size={20} />}
               title="Dog"
-              description="Supported in the R1 pilot."
+              description="Supported now."
             />
             <RadioCard
               name="pet-type"
@@ -130,7 +130,7 @@ export function AddPetWizard() {
               onChange={(v) => setType(v as PetType)}
               icon={<Cat size={20} />}
               title="Cat"
-              description="Supported in the R1 pilot."
+              description="Supported now."
             />
           </div>
         </div>

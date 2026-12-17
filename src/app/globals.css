@@ -5,6 +5,8 @@
 /*
   Chiti UDS v3-aligned tokens (local source-of-truth for this app).
   Brand mapping (SOT): warm cream canvas, deep evergreen primary, terracotta accent.
+  Tonal extensions for illustration work: sage / blush / honey — all derived
+  from the core palette so artwork and UI never drift apart.
 */
 :root {
   --bg-canvas: 42 33% 97%;
@@ -18,12 +20,23 @@
   --border-subtle: 150 12% 82%;
   --status-danger: 4 72% 45%;
   --status-success: 152 45% 34%;
+  /* Illustration tints */
+  --tint-sage: 143 30% 88%;
+  --tint-sage-deep: 146 34% 62%;
+  --tint-blush: 14 74% 91%;
+  --tint-honey: 42 80% 84%;
+  --accent-honey: 38 74% 58%;
+  --dog-coat: 28 56% 64%;
+  --dog-coat-deep: 26 48% 52%;
+  --cat-coat: 14 46% 62%;
+  --cat-coat-deep: 12 42% 50%;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
   --radius-xl: 20px;
   --shadow-sm: 0 1px 2px rgba(20, 33, 28, 0.06), 0 1px 1px rgba(20, 33, 28, 0.04);
   --shadow-md: 0 8px 24px rgba(20, 33, 28, 0.08);
+  --shadow-float: 0 18px 44px rgba(20, 33, 28, 0.14);
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -72,7 +85,85 @@ body {
   .step-num { @apply inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold; }
 }
 
+/* ============================================================
+   Motion language — gentle, animal-friendly, always optional.
+   Idle loops (wag/sway/float), entrances (reveal/draw), flow
+   (marquee/dash). All disabled by prefers-reduced-motion below.
+   ============================================================ */
+@keyframes art-draw { to { stroke-dashoffset: 0; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(-6px) rotate(2.5deg); } }
+@keyframes wag { 0%, 100% { transform: rotate(16deg); } 50% { transform: rotate(-12deg); } }
+@keyframes sway { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes heart-rise {
+  0% { transform: translateY(8px) scale(0.5); opacity: 0; }
+  18% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { transform: translateY(-78px) scale(1.08); opacity: 0; }
+}
+@keyframes paw-pop {
+  0% { transform: scale(0) rotate(-14deg); opacity: 0; }
+  65% { transform: scale(1.18) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+}
+@keyframes dash-flow { to { stroke-dashoffset: -72; } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes blob-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(16px, -12px) scale(1.05); }
+  66% { transform: translate(-12px, 10px) scale(0.97); }
+}
+@keyframes wing-flutter { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 hsl(var(--status-success) / 0.45); }
+  70% { box-shadow: 0 0 0 7px hsl(var(--status-success) / 0); }
+  100% { box-shadow: 0 0 0 0 hsl(var(--status-success) / 0); }
+}
+@keyframes headline-pop {
+  0% { transform: translateY(14px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Scroll reveal — content stays visible without JS observers firing. */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.3, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+.reveal.reveal-seen { opacity: 1; transform: none; }
+
+/* Idle illustration loops */
+.floaty { animation: floaty 5.5s ease-in-out infinite; }
+.bob { animation: bob 4.6s ease-in-out infinite; }
+.wag { animation: wag 1.15s ease-in-out infinite; }
+.sway { animation: sway 3.8s ease-in-out infinite; }
+.spin-slow { animation: spin-slow 30s linear infinite; }
+.heart { animation: heart-rise 4s ease-out infinite; }
+.paw-pop { animation: paw-pop 0.65s cubic-bezier(0.3, 1.35, 0.5, 1) both; }
+.dash-flow { animation: dash-flow 2.6s linear infinite; }
+.blob-drift { animation: blob-drift 16s ease-in-out infinite; }
+.wing { animation: wing-flutter 0.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.live-dot { animation: live-pulse 2.4s ease-out infinite; }
+
+/* Entrance draw for line art */
+.art-draw {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+  animation: art-draw 2s 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Trust marquee */
+.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee 42s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* Headline entrance */
+.headline-in { animation: headline-pop 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
 }

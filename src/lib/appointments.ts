@@ -92,7 +92,7 @@ export function validateBooking(
     if (!matched) {
       return fail(
         "OUT_OF_COVERAGE",
-        `Home visits are limited to pilot areas: ${publicConfig.coverage.candidateAreas.join(", ")}.`
+        `Home visits are limited to our service areas: ${publicConfig.coverage.candidateAreas.join(", ")}.`
       );
     }
   }

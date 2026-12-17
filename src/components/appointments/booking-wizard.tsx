@@ -116,7 +116,7 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
         <div className="mt-6">
           <h1 className="text-2xl font-extrabold tracking-tight">Choose your vet &amp; visit mode</h1>
           <p className="mt-1.5 text-sm text-muted">
-            Pilot listings are <span className="chip-demo">Demo</span> — real partners publish after
+            Listings are <span className="chip-demo">Demo</span> — real partners publish after
             onboarding (WF04).
           </p>
 

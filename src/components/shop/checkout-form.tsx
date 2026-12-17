@@ -102,7 +102,7 @@ export function CheckoutForm() {
     <div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
       <div className="surface-card p-6">
         <h2 className="text-base font-bold">Delivery address</h2>
-        <p className="mt-1 text-sm text-muted">Dhanbad-only pilot — eligibility confirmed against the coverage list.</p>
+        <p className="mt-1 text-sm text-muted">Dhanbad-only service — eligibility confirmed against the coverage list.</p>
 
         <label className="label mt-5 block" htmlFor="co-locality">Locality</label>
         <input id="co-locality" className="field mt-2" value={locality} onChange={(e) => setLocality(e.target.value)} required />
@@ -123,7 +123,7 @@ export function CheckoutForm() {
         <p className="mt-4 flex items-start gap-2 rounded-lg bg-primary/[0.06] px-3 py-2.5 text-xs leading-relaxed text-muted">
           <ShieldCheck size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden />
           Payment is <strong>pay on delivery only</strong> — online payments are feature-flagged off in
-          this pilot (WF16). No card or wallet data is collected.
+          this build (WF16). No card or wallet data is collected.
         </p>
 
         {error ? (

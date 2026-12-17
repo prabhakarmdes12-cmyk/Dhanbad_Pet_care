@@ -30,7 +30,7 @@ export default async function AppointmentsPage() {
         <EmptyState
           icon={<CalendarClock size={26} />}
           title="No appointments yet"
-          body="Request a clinic or home visit from a pilot vet — you'll track its status here."
+          body="Request a clinic or home visit from a local vet — you'll track its status here."
           action={<ButtonLink href="/care">Browse care options</ButtonLink>}
         />
       ) : (
@@ -52,7 +52,7 @@ export default async function AppointmentsPage() {
                     </span>
                     <span className="chip-demo">Demo vet</span>
                   </div>
-                  <p className="mt-2 font-bold">{vet?.name ?? "Pilot vet"}</p>
+                  <p className="mt-2 font-bold">{vet?.name ?? "Local vet"}</p>
                   <p className="text-sm text-muted">
                     {formatDateLong(a.date)} · {formatTime12(a.slot)} ·{" "}
                     {a.mode === "home" ? "Home visit" : "In-clinic"}

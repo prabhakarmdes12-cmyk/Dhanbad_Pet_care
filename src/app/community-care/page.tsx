@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { QrCode, ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/ui/page-shell";
 
 export const metadata: Metadata = { title: "Community care" };
@@ -18,8 +20,18 @@ export default function CommunityCarePage() {
         </div>
         <div className="surface-card p-6">
           <h2 className="font-semibold">Local contacts</h2>
-          <p className="mt-2 text-sm text-muted">Verified local veterinary/animal welfare contacts will be listed here before launch with date of verification. This pilot build does not publish unverified numbers.</p>
+          <p className="mt-2 text-sm text-muted">Verified local veterinary/animal welfare contacts will be listed here before launch with date of verification. We do not publish unverified numbers.</p>
         </div>
+        <Link href="/community-care/qr" className="card-link group p-6">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <QrCode size={18} className="text-primary" aria-hidden /> Community QR tags
+            <ArrowRight size={15} className="ml-auto text-primary transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            Non-sensitive public profiles for community animals — species, area, and consented
+            contact only. Scan a tag or open the programme page.
+          </p>
+        </Link>
       </div>
     </PageShell>
   );

@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/ui/page-shell";
-import { FeatureGate } from "@/components/ui/feature-gate";
+import { CheckoutForm } from "@/components/shop/checkout-form";
+import { PolicyBlocks } from "@/components/ui/policy-blocks";
+
 export const metadata: Metadata = { title: "Checkout" };
+
 export default function CheckoutPage() {
   return (
-    <PageShell eyebrow="Shop" title="Checkout" description="Confirm address, delivery window, and itemised quote. No payment is captured before approved confirmation flow.">
-      <FeatureGate title="Checkout not enabled in this build" description="Checkout requires verified address, quote snapshot, idempotent order request, and partner confirmation (WF13)." backHref="/shop" backLabel="Back to shop" />
+    <PageShell
+      eyebrow="Checkout"
+      title="Delivery details"
+      description="Confirm your Dhanbad address and place the order request. The demo shop confirms stock before fulfillment."
+    >
+      <CheckoutForm />
+      <PolicyBlocks className="mt-8" />
     </PageShell>
   );
 }

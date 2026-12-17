@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Home, LifeBuoy, PawPrint, ShoppingBag, Stethoscope } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { mobileNavItems } from "@/lib/site";
+
+const icons: Record<string, LucideIcon> = {
+  "/": Home,
+  "/care": Stethoscope,
+  "/shop": ShoppingBag,
+  "/account/pets": PawPrint,
+  "/help": LifeBuoy,
+};
 
 export function MobileNav() {
   const pathname = usePathname();
@@ -11,14 +21,17 @@ export function MobileNav() {
       <ul className="grid grid-cols-5">
         {mobileNavItems.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+          const Icon = icons[item.href] ?? Home;
           return (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 px-2 text-[11px] font-medium ${active ? "text-primary" : "text-muted"}`}
                 aria-current={active ? "page" : undefined}
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-semibold transition-colors ${
+                  active ? "text-primary" : "text-muted"
+                }`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-primary" : "bg-border"}`} aria-hidden />
+                <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
                 {item.label}
               </Link>
             </li>

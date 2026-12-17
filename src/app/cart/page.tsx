@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/ui/page-shell";
-import { FeatureGate } from "@/components/ui/feature-gate";
+import { CartView } from "@/components/shop/cart-view";
+
 export const metadata: Metadata = { title: "Cart" };
+
 export default function CartPage() {
   return (
-    <PageShell eyebrow="Shop" title="Your cart" description="Review items and get a fresh quote before placing a request.">
-      <FeatureGate title="Cart not enabled in this build" description="Cart/quote requires server-side pricing, inventory validation, and coverage checks (WF12)." backHref="/shop" backLabel="Back to shop" />
+    <PageShell
+      eyebrow="Cart"
+      title="Your cart"
+      description="Prices, fees, and delivery coverage are quoted by the server — nothing is committed until you place the order."
+    >
+      <CartView />
     </PageShell>
   );
 }

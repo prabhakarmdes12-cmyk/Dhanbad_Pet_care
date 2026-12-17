@@ -21,13 +21,15 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
+  --radius-xl: 20px;
   --shadow-sm: 0 1px 2px rgba(20, 33, 28, 0.06), 0 1px 1px rgba(20, 33, 28, 0.04);
   --shadow-md: 0 8px 24px rgba(20, 33, 28, 0.08);
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
   --space-4: 32px;
-  --font-sans: "Avenir Next", "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
+  --font-sans: var(--font-geist), "Avenir Next", "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
 * { border-color: hsl(var(--border-subtle)); }
@@ -56,10 +58,18 @@ body {
   .btn-secondary { @apply btn border bg-elevated text-ink hover:bg-canvas; }
   .btn-accent { @apply btn bg-accent text-white hover:bg-accent/90; }
   .chip { @apply inline-flex items-center rounded-full border bg-elevated px-3 py-1 text-xs font-medium text-muted; }
+  .chip-demo { @apply inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800; }
   .field { @apply flex w-full min-h-11 rounded-md border bg-elevated px-3 py-2 text-sm placeholder:text-muted/70; }
   .label { @apply text-sm font-medium text-ink; }
   .muted { @apply text-sm text-muted; }
   .section { @apply py-12 sm:py-16; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-widest text-accent sm:text-sm; }
+  .card-link { @apply surface-card block overflow-hidden transition-shadow duration-200 hover:shadow-md; }
+  .media-cover { @apply h-full w-full object-cover; }
+  .arrow-dot { @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-elevated text-primary transition-colors duration-200 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-ink; }
+  .radio-card { @apply flex cursor-pointer items-start gap-3 rounded-xl border bg-elevated p-4 text-left transition-colors hover:border-primary/50; }
+  .stat-tile { @apply rounded-xl border p-4; }
+  .step-num { @apply inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,11 +1,17 @@
-﻿# Dhanbad PetCare Web
+# Dhanbad PetCare Web
 
 Public web app for Dhanbad PetCare (R1 pilot foundation). Built from Dhanbad_PetCare_Source_of_Truth.md and Chiti UDS v3 token principles.
 
 ## Status
 - M1 foundation: public shell, tokenized UI, route map, config/feature flags.
+- Phase 0/1 (2026-12-16): reference-pattern redesign of the public site — real logo, lucide icons, self-hosted Geist font, generated imagery, new homepage/care/shop/service-area layouts, mega-footer (see `docs/plans/2026-12-16-reference-redesign-wired-flows.md`).
+- Phase 2 (2026-12-16): wired auth (WF02) — register/login + 6-digit OTP + signed sessions on the local `.data` store; flag `authOtp = true` (ADR 0003).
+- Phase 3 (2026-12-16): pet profiles (WF03) — 3-step add-pet wizard with photo upload, owner-scoped `/api/pets`, pet list & detail pages (ships with auth; no separate flag).
+- Phase 4 (2026-12-16): appointments end-to-end (WF06/WF07) — demo vet directory, booking wizard with coverage/capacity checks, appointment detail with timeline + reschedule/cancel; flag `bookingRequests = true`. All partner listings are seeded demo data.
+- Phase 5 (2026-12-16): shop/cart/orders end-to-end (WF11–WF14) — wired add-to-cart, server-side quote with coverage check, idempotent checkout, order detail with fulfillment timeline + demo shop controls; flag `checkout = true`, `onlinePayments` stays **false** (pay on delivery only).
+- Phase 6 (2026-12-16): account dashboard + in-app notification centre (WF21 lite) — stat tiles, next-appointment card, needs-attention list, recent activity feed, header bell with local read-state (derived from records; no SMS/email). Plan complete; WF08/09 reminders, vet portal, payments remain backlog.
 - Workflow routes are scaffolded but feature-gated (cart/checkout/orders/account/booking/membership).
-- No real bookings, payments, medical records, or partner claims are enabled.
+- No real bookings, payments, medical records, or partner claims are enabled. Shop catalogue rows are seeded demo data (visible "Demo" chips).
 
 ## Setup
 1. `npm install`

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowRight, PawPrint } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session";
-import { formatAge } from "@/lib/pets";
+import { formatAge, speciesLabel } from "@/lib/pets";
 import { PageShell } from "@/components/ui/page-shell";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -30,7 +30,7 @@ export default async function MyPetsPage() {
         <EmptyState
           icon={<PawPrint size={26} />}
           title="No pets yet"
-          body="Create your first pet profile in three quick steps — name, details, and an optional photo."
+          body="Create your first pet profile in three quick steps — name, species, details, and an optional photo."
           action={<ButtonLink href="/account/pets/new">Add your first pet</ButtonLink>}
         />
       ) : (
@@ -59,7 +59,7 @@ export default async function MyPetsPage() {
                   <div className="min-w-0">
                     <h2 className="truncate text-lg font-bold">{pet.name}</h2>
                     <p className="truncate text-sm capitalize text-muted">
-                      {pet.type}
+                      {speciesLabel(pet.type)}
                       {pet.breed ? ` · ${pet.breed}` : ""}
                     </p>
                   </div>

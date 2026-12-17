@@ -52,3 +52,20 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ ok: true, id: record.id }, { status: 201 });
 }
+
+/**
+ * Lead listing for admin review (P12). Signed-in only; RBAC ships later —
+ * same stance as QR manage (docs/adr/0005).
+ */
+export async function GET(req: NextRequest) {
+  const { getSessionUser } = await import("@/lib/session");
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  }
+  const kind = new URL(req.url).searchParams.get("kind");
+  const leads = await db.leads.list();
+  return NextResponse.json({
+    leads: kind ? leads.filter((l) => l.kind === kind) : leads,
+  });
+}

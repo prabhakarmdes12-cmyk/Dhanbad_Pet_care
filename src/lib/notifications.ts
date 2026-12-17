@@ -2,6 +2,7 @@ import { db, type AppointmentRecord, type PetRecord } from "@/lib/db";
 import { findDemoVet } from "@/config/demo-partners";
 import { orderStatusChip, formatMoney } from "@/lib/orders";
 import { statusChip, formatDateLong, formatTime12 } from "@/lib/appointments";
+import { speciesLabel } from "@/lib/pets";
 
 /**
  * Dashboard + notification derivation (WF07/WF13/WF21 surfaces).
@@ -31,7 +32,7 @@ export type UpcomingAppointment = {
   ref: string;
   date: string;
   slot: string;
-  mode: "clinic" | "home";
+  mode: "clinic" | "home" | "video";
   status: AppointmentRecord["status"];
   statusLabel: string;
   vetName: string;
@@ -176,7 +177,7 @@ export async function getDashboard(userId: string): Promise<DashboardData> {
       id: `pet-${p.id}`,
       at: p.createdAt,
       title: `Added ${p.name}`,
-      detail: `${p.type === "dog" ? "Dog" : "Cat"} profile`,
+      detail: `${speciesLabel(p.type)} profile`,
       href: `/account/pets/${p.id}`,
     });
   }

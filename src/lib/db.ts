@@ -35,7 +35,8 @@ export type PetRecord = {
   id: string;
   ownerId: string;
   name: string;
-  type: "dog" | "cat";
+  /** "dog" | "cat" quick picks, or free-text species when anyPetSpecies is on. */
+  type: string;
   breed: string | null;
   dateOfBirth: string | null; // ISO yyyy-mm-dd
   gender: "male" | "female" | "unknown";
@@ -57,7 +58,7 @@ export type AppointmentRecord = {
   ownerId: string;
   petId: string;
   vetId: string;
-  mode: "clinic" | "home";
+  mode: "clinic" | "home" | "video";
   date: string; // yyyy-mm-dd
   slot: string; // "09:00"
   locality: string | null; // required for home mode (coverage check)
@@ -104,7 +105,7 @@ export type OrderRecord = {
   updatedAt: string;
 };
 
-export type LeadKind = "coverage" | "partner" | "species";
+export type LeadKind = "coverage" | "partner" | "species" | "species_request" | "service";
 
 export type LeadRecord = {
   id: string;

@@ -6,7 +6,10 @@ import { useLanguage } from "@/components/i18n/language-provider";
 import type { Lang, StringKey } from "@/config/strings";
 import { usePathname } from "next/navigation";
 
-type Kind = "coverage" | "partner" | "species";
+type Kind = "coverage" | "partner" | "species" | "species_request" | "service";
+
+// Catalog-backed options for service requests (config/services.ts — client-safe).
+import { nonActiveServices } from "@/config/services";
 
 const partnerOptions: Record<Lang, { value: string; label: string }[]> = {
   en: [
@@ -73,7 +76,14 @@ export function LeadForm({
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [busy, setBusy] = useState(false);
 
-  const options = kind === "partner" ? partnerOptions[lang] : kind === "species" ? speciesOptions[lang] : null;
+  const options =
+    kind === "partner"
+      ? partnerOptions[lang]
+      : kind === "species"
+        ? speciesOptions[lang]
+        : kind === "service"
+          ? nonActiveServices.map((s) => ({ value: s.key, label: s.label }))
+          : null;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -89,7 +99,7 @@ export function LeadForm({
           name,
           contact,
           locality,
-          detail: options ? detail : null,
+          detail: options ? detail : defaultDetail || null,
           message: message || null,
           consent,
           company,

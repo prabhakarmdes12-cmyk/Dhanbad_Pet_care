@@ -7,6 +7,7 @@ import {
   Home,
   Hospital,
   MapPin,
+  MonitorPlay,
   Phone,
   PawPrint,
   Receipt,
@@ -15,10 +16,12 @@ import {
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session";
 import { findDemoVet } from "@/config/demo-partners";
-import { formatAge } from "@/lib/pets";
+import { videoConfig } from "@/config/video";
+import { formatAge, speciesLabel } from "@/lib/pets";
 import {
   formatDateLong,
   formatTime12,
+  modeLabel,
   runDemoLifecycle,
   statusChip,
   timelineSteps,
@@ -38,8 +41,8 @@ function calendarLink(a: { ref: string; date: string; slot: string; mode: string
   const start = `${y}${pad(m)}${pad(d)}T${pad(hh)}${pad(mm)}00`;
   const endH = hh + (mm + 30 >= 60 ? 1 : 0);
   const endM = (mm + 30) % 60;
-  const end = `${y}${pad(m)}${pad(d)}T${pad(endH)}${pad(endM)}00`;
-  const title = `Dhanbad PetCare — ${a.ref} (${a.mode === "home" ? "Home visit" : "Clinic visit"})`;
+  const end = `${y}${pad(m)}${pad(d)}T${endH}${pad(endM)}00`;
+  const title = `Dhanbad PetCare — ${a.ref} (${modeLabel(a.mode)})`;
   const details = `Appointment ${a.ref} with ${vetName} (demo listing). Manage: /account/appointments`;
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     title
@@ -59,6 +62,13 @@ const instructions = {
     "Clear a space for the vet to set up.",
     "The vet may decline if safety or coverage cannot be confirmed.",
   ],
+  video: [
+    "Find a quiet, well-lit spot with your pet calmly secured.",
+    "Keep prior reports and vaccination slips within reach of the camera.",
+    "Test your camera and microphone before the session starts.",
+    "The join link publishes on this page after confirmation (demo placeholder).",
+    "Video is for initial assessment/triage — for emergencies, visit a clinic.",
+  ],
 } as const;
 
 export default async function AppointmentDetailPage({ params }: { params: { id: string } }) {
@@ -77,6 +87,7 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
   const pet = await db.pets.find(appt.petId);
   const chip = statusChip[appt.status];
   const steps = timelineSteps(appt);
+  const isVideo = appt.mode === "video";
   const initials = vet.name
     .replace("Dr. ", "")
     .split(" ")
@@ -93,7 +104,9 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
     { icon: Clock, label: "Time", value: `${formatTime12(appt.slot)} (30 mins)` },
     appt.mode === "clinic"
       ? { icon: MapPin, label: "Clinic", value: `${vet.clinic} — ${vet.area}, Dhanbad` }
-      : { icon: Home, label: "Locality", value: `${appt.locality} (in our area)` },
+      : isVideo
+        ? { icon: MonitorPlay, label: "Session", value: "Video consultation (demo)" }
+        : { icon: Home, label: "Locality", value: `${appt.locality} (in our area)` },
     { icon: Phone, label: "Clinic contact", value: "Published at launch" },
     ...(appt.reason
       ? [{ icon: ClipboardList, label: "Reason", value: appt.reason }]
@@ -123,6 +136,7 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
             </span>
             <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${chip.cls}`}>{chip.label}</span>
             <span className="chip-demo">Demo vet</span>
+            {isVideo ? <span className="chip-demo">Video demo</span> : null}
           </div>
 
           {appt.status === "requested" ? (
@@ -170,7 +184,7 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
                       <div>
                         <p className="text-sm font-bold">{pet.name}</p>
                         <p className="text-xs capitalize text-muted">
-                          {pet.type}
+                          {speciesLabel(pet.type)}
                           {pet.gender !== "unknown" ? ` · ${pet.gender}` : ""}
                           {formatAge(pet.dateOfBirth) ? ` · ${formatAge(pet.dateOfBirth)}` : ""}
                         </p>
@@ -180,11 +194,60 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
                     <p className="text-sm text-muted">Pet profile no longer on file.</p>
                   )}
                   <span className="ml-auto inline-flex items-center gap-2 rounded-lg bg-primary/[0.07] px-3 py-2 text-sm font-bold text-primary">
-                    {appt.mode === "home" ? <Home size={16} aria-hidden /> : <Hospital size={16} aria-hidden />}
-                    {appt.mode === "home" ? "Home visit" : "In-clinic visit"}
+                    {isVideo ? (
+                      <MonitorPlay size={16} aria-hidden />
+                    ) : appt.mode === "home" ? (
+                      <Home size={16} aria-hidden />
+                    ) : (
+                      <Hospital size={16} aria-hidden />
+                    )}
+                    {modeLabel(appt.mode)}
                   </span>
                 </div>
               </div>
+
+              {isVideo ? (
+                <div className="surface-card overflow-hidden p-0">
+                  <div className="bg-primary px-5 py-3.5 text-primary-ink">
+                    <h2 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider">
+                      <MonitorPlay size={16} aria-hidden />
+                      Video consultation {appt.status === "confirmed" ? "confirmed" : "requested"} (demo)
+                    </h2>
+                  </div>
+                  <div className="p-5">
+                    <dl className="space-y-2 text-sm">
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-muted">Session</dt>
+                        <dd className="font-semibold">{formatDateLong(appt.date)} · {formatTime12(appt.slot)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-muted">Veterinarian</dt>
+                        <dd className="font-semibold">{vet.name}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-muted">Reference</dt>
+                        <dd className="font-mono font-semibold">{appt.ref}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-muted">Platform</dt>
+                        <dd className="font-semibold">{videoConfig.provider ?? "not connected (demo)"}</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-4 rounded-lg border border-dashed bg-canvas px-4 py-5 text-center">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-muted">Join link</p>
+                      <p className="mt-1.5 font-mono text-sm text-muted">
+                        publish-after-confirmation (demo placeholder)
+                      </p>
+                      <p className="mt-1 text-[11px] text-muted">
+                        No live video runs in this build — no recording, no SDK.
+                      </p>
+                    </div>
+                    <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs leading-relaxed text-sky-900">
+                      {videoConfig.safeCopy}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
 
               <div className="surface-card divide-y p-5">
                 {detailRows.map((r) => {
@@ -233,10 +296,10 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
 
               <div className="surface-card p-5">
                 <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent">
-                  <MapPin size={15} aria-hidden /> Visit instructions
+                  <MapPin size={15} aria-hidden /> {isVideo ? "Session instructions" : "Visit instructions"}
                 </h2>
                 <ul className="mt-3 space-y-2.5">
-                  {instructions[appt.mode].map((line) => (
+                  {instructions[appt.mode as keyof typeof instructions].map((line) => (
                     <li key={line} className="flex gap-2 text-sm leading-relaxed text-muted">
                       <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                       {line}
@@ -259,13 +322,16 @@ export default async function AppointmentDetailPage({ params }: { params: { id: 
                     <dd className="font-bold">₹0</dd>
                   </div>
                   <div className="flex justify-between border-t pt-2">
-                    <dt className="font-bold">Total (pay at clinic)</dt>
+                    <dt className="font-bold">
+                      Total {isVideo ? "(pay after confirmation)" : "(pay at clinic)"}
+                    </dt>
                     <dd className="font-extrabold">₹{vet.feeInr}</dd>
                   </div>
                 </dl>
                 <p className="mt-3 rounded-lg border bg-amber-50 px-3 py-2 text-[11px] font-medium leading-relaxed text-amber-900">
-                  Pay-at-clinic only. Online payments are feature-flagged off (WF16 not enabled) — no
-                  money moves in this build.
+                  {isVideo
+                    ? "Demo video sessions only — no payment, no live session, no recording. Telemedicine launch needs legal/clinical approval (ADR 0006)."
+                    : "Pay-at-clinic only. Online payments are feature-flagged off (WF16 not enabled) — no money moves in this build."}
                 </p>
               </div>
             </div>

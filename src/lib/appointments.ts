@@ -3,6 +3,7 @@ import type { AppointmentRecord, AppointmentStatus } from "@/lib/db";
 import { db } from "@/lib/db";
 import { publicConfig } from "@/config/public";
 import { findDemoVet } from "@/config/demo-partners";
+import { featureFlags } from "@/config/feature-flags";
 import { SLOTS, formatStamp } from "@/lib/appointment-display";
 
 // Re-export display helpers for server callers (pages/APIs).
@@ -12,8 +13,16 @@ export const SLOT_CAPACITY = 2; // demo capacity per vet/date/slot
 const MAX_DAYS_AHEAD = 21;
 const DEMO_AUTO_CONFIRM_MS = 45_000;
 
+export type VisitMode = "clinic" | "home" | "video";
+
 export function appointmentRef(): string {
   return `APT-${randomBytes(3).toString("hex").toUpperCase()}`;
+}
+
+export function modeLabel(mode: string): string {
+  if (mode === "home") return "Home visit";
+  if (mode === "video") return "Video consultation";
+  return "Clinic visit";
 }
 
 /* ---------- booking validation (server-side, WF06) ---------- */
@@ -31,7 +40,7 @@ export type BookingInput = {
 export type BookingValue = {
   petId: string;
   vetId: string;
-  mode: "clinic" | "home";
+  mode: VisitMode;
   date: string;
   slot: string;
   locality: string | null;
@@ -50,10 +59,16 @@ export function validateBooking(
   const vet = findDemoVet(input.vetId);
   if (!vet) return fail("VET_NOT_FOUND", "That veterinarian is not available.");
 
-  if (input.mode !== "clinic" && input.mode !== "home") {
-    return fail("MODE_REQUIRED", "Choose in-clinic or home visit.");
+  if (input.mode !== "clinic" && input.mode !== "home" && input.mode !== "video") {
+    return fail("MODE_REQUIRED", "Choose in-clinic, home visit, or video consultation.");
   }
-  if (!vet.modes.includes(input.mode)) {
+  if (input.mode === "video") {
+    // Platform-level mode (ADR 0006): available for all vets while the
+    // demo flag is on; telemedicine production enablement needs approval.
+    if (!featureFlags.videoConsultation) {
+      return fail("MODE_UNAVAILABLE", "Video consultations are not available yet.");
+    }
+  } else if (!vet.modes.includes(input.mode)) {
     return fail("MODE_UNAVAILABLE", `${vet.name} does not offer that mode.`);
   }
 
@@ -83,16 +98,18 @@ export function validateBooking(
   }
 
   let locality: string | null = null;
-  if (input.mode === "home") {
+  if (input.mode === "home" || input.mode === "video") {
+    // Dhanbad-only guardrail applies to home AND video consultations.
     const localityVal = input.locality?.trim() ?? "";
     locality = localityVal;
     const matched = publicConfig.coverage.candidateAreas.some((a) =>
       localityVal.toLowerCase().includes(a.toLowerCase())
     );
     if (!matched) {
+      const what = input.mode === "video" ? "Video consultations" : "Home visits";
       return fail(
         "OUT_OF_COVERAGE",
-        `Home visits are limited to our service areas: ${publicConfig.coverage.candidateAreas.join(", ")}.`
+        `${what} are limited to our service areas: ${publicConfig.coverage.candidateAreas.join(", ")}.`
       );
     }
   }
@@ -112,7 +129,7 @@ export type TimelineStep = { label: string; timestamp?: string; state: "done" | 
 export function timelineSteps(a: AppointmentRecord): TimelineStep[] {
   const at = (s: AppointmentStatus) => a.history.find((h) => h.status === s)?.at;
   const stamp = (iso?: string) => (iso ? formatStamp(iso) : undefined);
-  const visitLabel = a.mode === "clinic" ? "Clinic visit" : "Home visit";
+  const visitLabel = modeLabel(a.mode);
 
   if (a.status === "cancelled") {
     return [

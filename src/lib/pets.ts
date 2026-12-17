@@ -1,5 +1,20 @@
-export type PetType = "dog" | "cat";
+import { featureFlags } from "@/config/feature-flags";
+
+/** "dog" | "cat" quick picks, or any free-text species (anyPetSpecies flag). */
+export type PetType = string;
 export type PetGender = "male" | "female" | "unknown";
+
+export const KNOWN_SPECIES = ["dog", "cat"] as const;
+
+export function isKnownSpecies(type: string): boolean {
+  return (KNOWN_SPECIES as readonly string[]).includes(type);
+}
+
+/** Display label: Dog / Cat / rabbit -> Rabbit … */
+export function speciesLabel(type: string): string {
+  if (!type) return "—";
+  return type.charAt(0).toUpperCase() + type.slice(1);
+}
 
 export const DOG_BREEDS = [
   "Indian Pariah (Desi)",
@@ -25,7 +40,7 @@ export const CAT_BREEDS = [
 ];
 
 export function breedsFor(type: PetType): string[] {
-  return type === "dog" ? DOG_BREEDS : CAT_BREEDS;
+  return type === "dog" ? DOG_BREEDS : type === "cat" ? CAT_BREEDS : [];
 }
 
 export type PetInput = {
@@ -44,6 +59,9 @@ export type ValidatedPet = {
   gender: PetGender;
 };
 
+/** Free-text species: 2–40 letters/spaces/hyphens (no digits/symbols). */
+const SPECIES_RE = /^[\p{L}\p{M}\s-]{2,40}$/u;
+
 export function validatePet(input: PetInput):
   | { ok: true; value: ValidatedPet }
   | { ok: false; message: string } {
@@ -51,8 +69,19 @@ export function validatePet(input: PetInput):
   if (name.length < 1) return { ok: false, message: "Enter your pet's name." };
   if (name.length > 50) return { ok: false, message: "Name must be 50 characters or fewer." };
 
-  if (input.type !== "dog" && input.type !== "cat") {
-    return { ok: false, message: "Choose dog or cat (supported in R1)." };
+  const raw = input.type?.trim().toLowerCase() ?? "";
+  let type = "";
+  if (raw === "dog" || raw === "cat") {
+    type = raw;
+  } else if (featureFlags.anyPetSpecies && SPECIES_RE.test(raw)) {
+    type = raw; // unknown species accepted — never blocked (admin review via lead)
+  } else {
+    return {
+      ok: false,
+      message: featureFlags.anyPetSpecies
+        ? "Choose dog or cat, or enter your pet's species (2–40 letters)."
+        : "Choose dog or cat (supported in R1).",
+    };
   }
 
   const breed = input.breed?.trim() || null;
@@ -72,7 +101,7 @@ export function validatePet(input: PetInput):
 
   return {
     ok: true,
-    value: { name, type: input.type, breed, dateOfBirth, gender: input.gender },
+    value: { name, type, breed, dateOfBirth, gender: input.gender },
   };
 }
 

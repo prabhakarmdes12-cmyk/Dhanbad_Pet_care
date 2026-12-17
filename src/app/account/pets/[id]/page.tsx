@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, BellRing, PawPrint } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session";
-import { formatAge } from "@/lib/pets";
+import { formatAge, speciesLabel } from "@/lib/pets";
 import { DeletePetButton } from "@/components/pets/delete-pet-button";
 
 export const metadata: Metadata = { title: "Pet profile" };
@@ -21,7 +21,7 @@ export default async function PetDetailPage({ params }: { params: { id: string }
   const age = formatAge(pet.dateOfBirth);
 
   const rows: { label: string; value: string }[] = [
-    { label: "Type", value: pet.type === "dog" ? "Dog" : "Cat" },
+    { label: "Species", value: speciesLabel(pet.type) },
     { label: "Breed", value: pet.breed ?? "Not specified" },
     { label: "Gender", value: genderLabel[pet.gender] },
     { label: "Date of birth", value: pet.dateOfBirth ? new Date(pet.dateOfBirth).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "Not specified" },
@@ -51,10 +51,16 @@ export default async function PetDetailPage({ params }: { params: { id: string }
             </div>
             <div className="p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="chip capitalize">{pet.type}</span>
+                <span className="chip capitalize">{speciesLabel(pet.type)}</span>
                 {pet.breed ? <span className="chip">{pet.breed}</span> : null}
                 {age ? <span className="chip">{age}</span> : null}
               </div>
+              {!["dog", "cat"].includes(pet.type) ? (
+                <div className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-3 text-xs leading-relaxed text-sky-900">
+                  Services for <strong>{pet.type}</strong> pets are opening as verified partners
+                  join. <Link href={`/services?species=${encodeURIComponent(pet.type)}`} className="font-extrabold text-primary underline underline-offset-2">Request service for this pet type →</Link>
+                </div>
+              ) : null}
               <div className="mt-5 flex flex-wrap gap-3">
                 <DeletePetButton petId={pet.id} petName={pet.name} />
               </div>

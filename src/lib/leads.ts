@@ -16,7 +16,7 @@ export type ValidationResult =
   | { ok: true; value: LeadInput }
   | { ok: false; error: string; field?: string };
 
-const KINDS: LeadKind[] = ["coverage", "partner", "species"];
+const KINDS: LeadKind[] = ["coverage", "partner", "species", "species_request", "service"];
 
 function str(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -54,6 +54,17 @@ export function validateLead(body: unknown): ValidationResult {
       return { ok: false, error: "SPECIES_REQUIRED", field: "detail" };
     }
     detail = sp;
+  } else if (kind === "species_request") {
+    // Free-text species a user asked to support (auto or via CTA) — admin review.
+    const sp = str(b.detail, 40).toLowerCase();
+    if (sp.length < 2 || !/^[\p{L}\p{M}\s-]+$/u.test(sp)) {
+      return { ok: false, error: "SPECIES_REQUIRED", field: "detail" };
+    }
+    detail = sp;
+  } else if (kind === "service") {
+    // Requesting a service from the catalog (config/services.ts key).
+    detail = str(b.detail, 60) || null;
+    if (!detail) return { ok: false, error: "SERVICE_REQUIRED", field: "detail" };
   } else if (kind === "partner") {
     detail = str(b.detail, 60) || null;
   }

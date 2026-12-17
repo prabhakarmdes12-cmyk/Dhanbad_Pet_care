@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Cat, Dog, ImagePlus, Trash2 } from "lucide-react";
+import { Cat, Dog, ImagePlus, PawPrint, Trash2 } from "lucide-react";
 import { RadioCard } from "@/components/ui/radio-card";
 import { Stepper } from "@/components/ui/stepper";
-import { breedsFor, type PetGender, type PetType } from "@/lib/pets";
+import { breedsFor, speciesLabel, type PetGender } from "@/lib/pets";
+import { featureFlags } from "@/config/feature-flags";
 
 const STEPS = ["Pet basics", "Details", "Photo & review"];
+
+type TypeChoice = "dog" | "cat" | "other" | "";
 
 export function AddPetWizard() {
   const router = useRouter();
@@ -16,13 +19,18 @@ export function AddPetWizard() {
   const [busy, setBusy] = useState(false);
 
   const [name, setName] = useState("");
-  const [type, setType] = useState<PetType | "">("");
+  const [type, setType] = useState<TypeChoice>("");
+  const [speciesText, setSpeciesText] = useState(""); // free-text species when "other"
   const [breed, setBreed] = useState("");
   const [dob, setDob] = useState("");
   const [gender, setGender] = useState<PetGender | "">("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const anySpecies = featureFlags.anyPetSpecies;
+  const effectiveType =
+    type === "other" ? speciesText.trim().toLowerCase() : type;
 
   useEffect(() => {
     if (!file) {
@@ -38,7 +46,16 @@ export function AddPetWizard() {
     setError(null);
     if (step === 0) {
       if (name.trim().length < 1) return setError("Enter your pet's name.");
-      if (!type) return setError("Choose dog or cat (supported in R1).");
+      if (!type) return setError("Choose dog, cat, or another species.");
+      if (type === "other") {
+        const s = speciesText.trim();
+        if (s.length < 2 || s.length > 40) {
+          return setError("Enter your pet's species (2–40 letters), e.g. rabbit.");
+        }
+        if (!/^[\p{L}\p{M}\s-]+$/u.test(s)) {
+          return setError("Species can use letters, spaces, and hyphens only.");
+        }
+      }
     }
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
@@ -55,7 +72,7 @@ export function AddPetWizard() {
     try {
       const form = new FormData();
       form.set("name", name.trim());
-      form.set("type", type);
+      form.set("type", effectiveType);
       form.set("breed", breed);
       form.set("dateOfBirth", dob);
       form.set("gender", gender || "unknown");
@@ -76,7 +93,8 @@ export function AddPetWizard() {
     }
   };
 
-  const breeds = type ? breedsFor(type) : [];
+  const isDogCat = type === "dog" || type === "cat";
+  const breeds = isDogCat ? breedsFor(type) : [];
 
   return (
     <div>
@@ -113,12 +131,12 @@ export function AddPetWizard() {
           />
 
           <p className="label mt-5">Pet type</p>
-          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          <div className="mt-2 grid gap-3 sm:grid-cols-3">
             <RadioCard
               name="pet-type"
               value="dog"
               checked={type === "dog"}
-              onChange={(v) => setType(v as PetType)}
+              onChange={(v) => setType(v as TypeChoice)}
               icon={<Dog size={20} />}
               title="Dog"
               description="Supported now."
@@ -127,12 +145,44 @@ export function AddPetWizard() {
               name="pet-type"
               value="cat"
               checked={type === "cat"}
-              onChange={(v) => setType(v as PetType)}
+              onChange={(v) => setType(v as TypeChoice)}
               icon={<Cat size={20} />}
               title="Cat"
               description="Supported now."
             />
+            {anySpecies ? (
+              <RadioCard
+                name="pet-type"
+                value="other"
+                checked={type === "other"}
+                onChange={(v) => setType(v as TypeChoice)}
+                icon={<PawPrint size={20} />}
+                title="Other"
+                description="Rabbit, goat, bird, fish…"
+              />
+            ) : null}
           </div>
+
+          {type === "other" ? (
+            <div className="mt-4 rounded-xl border bg-primary/[0.04] p-4">
+              <label className="label block" htmlFor="pet-species">
+                Species <span className="font-normal text-muted">(required)</span>
+              </label>
+              <input
+                id="pet-species"
+                className="field mt-2"
+                placeholder="e.g., rabbit, goat, cow, buffalo, bird, fish"
+                value={speciesText}
+                onChange={(e) => setSpeciesText(e.target.value)}
+                maxLength={40}
+                autoComplete="off"
+              />
+              <p className="mt-2 text-xs text-muted">
+                Any species is welcome. Services for uncommon species open as verified partners
+                join — we&apos;ll note your request for review.
+              </p>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -141,15 +191,33 @@ export function AddPetWizard() {
           <h1 className="text-2xl font-extrabold tracking-tight">A few more details</h1>
           <p className="mt-1.5 text-sm text-muted">Optional, but they help vets and reminders fit better.</p>
 
-          <label className="label mt-6 block" htmlFor="breed">
-            Breed <span className="font-normal text-muted">(optional)</span>
-          </label>
-          <select id="breed" className="field mt-2" value={breed} onChange={(e) => setBreed(e.target.value)}>
-            <option value="">Select breed</option>
-            {breeds.map((b) => (
-              <option key={b} value={b}>{b}</option>
-            ))}
-          </select>
+          {isDogCat ? (
+            <>
+              <label className="label mt-6 block" htmlFor="breed">
+                Breed <span className="font-normal text-muted">(optional)</span>
+              </label>
+              <select id="breed" className="field mt-2" value={breed} onChange={(e) => setBreed(e.target.value)}>
+                <option value="">Select breed</option>
+                {breeds.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </>
+          ) : (
+            <>
+              <label className="label mt-6 block" htmlFor="breed-text">
+                Breed <span className="font-normal text-muted">(optional — free text for uncommon species)</span>
+              </label>
+              <input
+                id="breed-text"
+                className="field mt-2"
+                placeholder="e.g., Netherland Dwarf, local breed, mixed"
+                value={breed}
+                onChange={(e) => setBreed(e.target.value)}
+                maxLength={60}
+              />
+            </>
+          )}
 
           <label className="label mt-4 block" htmlFor="dob">
             Date of birth <span className="font-normal text-muted">(optional)</span>
@@ -234,8 +302,8 @@ export function AddPetWizard() {
               <dd className="font-semibold">{name}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-muted">Type</dt>
-              <dd className="font-semibold capitalize">{type}</dd>
+              <dt className="text-muted">Species</dt>
+              <dd className="font-semibold capitalize">{speciesLabel(effectiveType)}</dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted">Breed</dt>

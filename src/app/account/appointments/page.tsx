@@ -55,7 +55,7 @@ export default async function AppointmentsPage() {
                   <p className="mt-2 font-bold">{vet?.name ?? "Local vet"}</p>
                   <p className="text-sm text-muted">
                     {formatDateLong(a.date)} · {formatTime12(a.slot)} ·{" "}
-                    {a.mode === "home" ? "Home visit" : "In-clinic"}
+                    {a.mode === "home" ? "Home visit" : a.mode === "video" ? "Video" : "In-clinic"}
                     {a.locality ? ` · ${a.locality}` : ""}
                   </p>
                 </div>

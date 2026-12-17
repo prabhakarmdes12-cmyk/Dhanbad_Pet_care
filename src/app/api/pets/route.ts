@@ -81,5 +81,21 @@ export async function POST(request: Request) {
   };
   await db.pets.create(pet);
 
+  // Unknown species → auto "new species requested" lead for admin review (ADR 0006).
+  if (!["dog", "cat"].includes(pet.type)) {
+    await db.leads.create({
+      id: `lead_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+      kind: "species_request",
+      detail: pet.type,
+      locality: "not provided",
+      name: user.name,
+      contact: user.phone ?? user.email ?? "unknown",
+      message: `Auto-recorded from add-pet: new species "${pet.type}" (admin review).`,
+      source: "/account/pets/new",
+      status: "new",
+      createdAt: new Date().toISOString(),
+    });
+  }
+
   return NextResponse.json({ pet }, { status: 201 });
 }

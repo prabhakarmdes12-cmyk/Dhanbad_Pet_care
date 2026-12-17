@@ -3,17 +3,28 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Home, Hospital, PawPrint } from "lucide-react";
+import { Home, Hospital, PawPrint, Video } from "lucide-react";
 import { RadioCard } from "@/components/ui/radio-card";
 import { Stepper } from "@/components/ui/stepper";
 import { SlotPicker } from "@/components/appointments/slot-picker";
 import { demoVets, type DemoVet } from "@/config/demo-partners";
+import { featureFlags } from "@/config/feature-flags";
+import { videoConfig } from "@/config/video";
 import { formatDateLong, formatTime12 } from "@/lib/appointment-display";
+import { speciesLabel } from "@/lib/pets";
 import { publicConfig } from "@/config/public";
 
 type Pet = { id: string; name: string; type: string; photoFile?: string | null };
+type Mode = "clinic" | "home" | "video" | "";
 
 const STEPS = ["Vet & mode", "Date & time", "Pet & review"];
+
+function modeText(m: Mode): string {
+  if (m === "home") return "home visit";
+  if (m === "video") return "video consultation";
+  if (m === "clinic") return "in-clinic";
+  return "";
+}
 
 export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
   const router = useRouter();
@@ -22,7 +33,7 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
   const [busy, setBusy] = useState(false);
 
   const [vetId, setVetId] = useState(initialVetId ?? "");
-  const [mode, setMode] = useState<"clinic" | "home" | "">("");
+  const [mode, setMode] = useState<Mode>("");
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("");
   const [locality, setLocality] = useState("");
@@ -30,6 +41,9 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
   const [reason, setReason] = useState("");
   const [pets, setPets] = useState<Pet[]>([]);
   const [petsLoaded, setPetsLoaded] = useState(false);
+
+  const videoOn = featureFlags.videoConsultation;
+  const needsLocality = mode === "home" || mode === "video";
 
   useEffect(() => {
     fetch("/api/pets", { cache: "no-store" })
@@ -50,12 +64,12 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
     setError(null);
     if (step === 0) {
       if (!vet) return setError("Choose a veterinarian.");
-      if (!mode) return setError("Choose in-clinic or home visit.");
+      if (!mode) return setError("Choose a visit mode.");
     }
     if (step === 1) {
       if (!date) return setError("Pick a date.");
       if (!slot) return setError("Pick a time slot.");
-      if (mode === "home" && !locality.trim()) {
+      if (needsLocality && !locality.trim()) {
         return setError("Enter your locality for the coverage check.");
       }
     }
@@ -132,7 +146,7 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
                 title={`${v.name} · ${v.credentials}`}
                 description={`${v.clinic} · ${v.area} · from ₹${v.feeInr} (demo fee) · ${v.modes
                   .map((m) => (m === "clinic" ? "In-clinic" : "Home visit"))
-                  .join(" + ")}`}
+                  .join(" + ")}${videoOn ? " + Video" : ""}`}
               />
             ))}
           </div>
@@ -140,7 +154,7 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
           {vet ? (
             <>
               <p className="label mt-6">Visit mode</p>
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              <div className={`mt-2 grid gap-3 ${videoOn ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                 {vet.modes.includes("clinic") ? (
                   <RadioCard
                     name="mode"
@@ -163,7 +177,23 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
                     description={`Approved areas only: ${publicConfig.coverage.candidateAreas.join(", ")}.`}
                   />
                 ) : null}
+                {videoOn ? (
+                  <RadioCard
+                    name="mode"
+                    value="video"
+                    checked={mode === "video"}
+                    onChange={() => setMode("video")}
+                    icon={<Video size={19} />}
+                    title="Video consultation"
+                    description="Online, vet-led · initial assessment. Not for emergencies."
+                  />
+                ) : null}
               </div>
+              {mode === "video" ? (
+                <p className="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs leading-relaxed text-sky-900">
+                  {videoConfig.safeCopy}
+                </p>
+              ) : null}
             </>
           ) : null}
         </div>
@@ -173,7 +203,7 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
         <div className="mt-6">
           <h1 className="text-2xl font-extrabold tracking-tight">Date &amp; time</h1>
           <p className="mt-1.5 text-sm text-muted">
-            {vet ? `${vet.name} · ${mode === "home" ? "home visit" : "in-clinic"}` : ""}
+            {vet ? `${vet.name} · ${modeText(mode)}` : ""}
           </p>
           <div className="mt-5">
             <SlotPicker
@@ -185,7 +215,7 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
             />
           </div>
 
-          {mode === "home" ? (
+          {needsLocality ? (
             <div className="mt-6 rounded-xl border bg-primary/[0.04] p-4">
               <label className="label block" htmlFor="locality">
                 Locality <span className="font-normal text-muted">(coverage check)</span>
@@ -204,7 +234,8 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
                 ))}
               </datalist>
               <p className="mt-2 text-xs text-muted">
-                Home visits are limited to: {publicConfig.coverage.candidateAreas.join(", ")}.
+                {mode === "video" ? "Video consultations" : "Home visits"} are limited to:{" "}
+                {publicConfig.coverage.candidateAreas.join(", ")}.
               </p>
             </div>
           ) : null}
@@ -236,7 +267,7 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
                   onChange={() => setPetId(p.id)}
                   icon={<PawPrint size={19} />}
                   title={p.name}
-                  description={p.type === "dog" ? "Dog" : "Cat"}
+                  description={speciesLabel(p.type)}
                 />
               ))}
             </div>
@@ -254,6 +285,12 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
             onChange={(e) => setReason(e.target.value)}
           />
 
+          {mode === "video" ? (
+            <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs leading-relaxed text-sky-900">
+              {videoConfig.safeCopy}
+            </p>
+          ) : null}
+
           <dl className="mt-5 space-y-2.5 rounded-xl border bg-canvas p-4 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-muted">Vet</dt>
@@ -261,7 +298,9 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted">Mode</dt>
-              <dd className="text-right font-semibold capitalize">{mode === "home" ? "Home visit" : mode === "clinic" ? "In-clinic" : "—"}</dd>
+              <dd className="text-right font-semibold">
+                {mode === "home" ? "Home visit" : mode === "video" ? "Video consultation" : mode === "clinic" ? "In-clinic" : "—"}
+              </dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted">When</dt>
@@ -269,7 +308,7 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
                 {date && slot ? `${formatDateLong(date)} · ${formatTime12(slot)}` : "—"}
               </dd>
             </div>
-            {mode === "home" ? (
+            {needsLocality ? (
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Locality</dt>
                 <dd className="text-right font-semibold">{locality || "—"}</dd>
@@ -281,7 +320,9 @@ export function BookingWizard({ initialVetId }: { initialVetId?: string }) {
             </div>
             <div className="flex justify-between gap-3 border-t pt-2.5">
               <dt className="text-muted">Fee (demo)</dt>
-              <dd className="text-right font-semibold">₹{vet?.feeInr ?? "—"} · pay at clinic</dd>
+              <dd className="text-right font-semibold">
+                ₹{vet?.feeInr ?? "—"} · {mode === "video" ? "confirmed before session" : "pay at clinic"}
+              </dd>
             </div>
           </dl>
         </div>

@@ -52,11 +52,13 @@ export function LeadForm({
   kind,
   title,
   titleKey,
+  defaultDetail = "",
   compact = false,
 }: {
   kind: Kind;
   title?: string;
   titleKey?: StringKey;
+  defaultDetail?: string;
   compact?: boolean;
 }) {
   const { t, lang } = useLanguage();
@@ -64,7 +66,7 @@ export function LeadForm({
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [locality, setLocality] = useState("");
-  const [detail, setDetail] = useState("");
+  const [detail, setDetail] = useState(defaultDetail);
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [company, setCompany] = useState(""); // honeypot

@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { PageBanner } from "@/components/ui/page-banner";
 import { StateCard } from "@/components/ui/state-card";
 import { PolicyBlocks } from "@/components/ui/policy-blocks";
+import { SpeciesSwitcher } from "@/components/care/species-switcher";
 import { demoVets } from "@/config/demo-partners";
 
 export const metadata: Metadata = { title: "Care" };
@@ -41,6 +42,7 @@ export default function CarePage() {
         imageAlt="Veterinarian examining a calm beagle in a bright clinic"
         actions={<ButtonLink href="/booking/new">Request appointment</ButtonLink>}
       />
+      <SpeciesSwitcher />
       <div className="section">
         <div className="container-shell">
           <div className="grid gap-5 md:grid-cols-3">
@@ -90,7 +92,7 @@ export default function CarePage() {
           </div>
 
           {/* Vet directory (demo partners — WF04 not shipped) */}
-          <div className="mt-14">
+          <div className="mt-14" id="directory" aria-label="Vet directory">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="eyebrow">Dhanbad directory</p>

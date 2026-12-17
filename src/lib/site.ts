@@ -8,7 +8,7 @@ export const site = {
   operator: "Chiti Technologies · Dhanbad, Jharkhand",
   supportEmail: "support@example.com",
   supportPhone: "+91-00000-00000",
-  whatsapp: "+91-00000-00000",
+  whatsapp: "+91 99729 34937",
   hours: "Published service hours: to be configured before launch",
   coverageNote:
     "Coverage is limited to a manually approved service radius in Dhanbad. Address eligibility is confirmed before any paid request.",

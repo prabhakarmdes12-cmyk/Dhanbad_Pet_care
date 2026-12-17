@@ -8,9 +8,20 @@ import { navItems } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Logo } from "@/components/ui/logo";
 import { NotificationsBell } from "@/components/layout/notifications-bell";
+import { LanguageToggle } from "@/components/i18n/language-toggle";
+import { useLanguage } from "@/components/i18n/language-provider";
+
+const navLabelKeys = {
+  "/": "nav.home",
+  "/care": "nav.care",
+  "/shop": "nav.shop",
+  "/how-it-works": "nav.how",
+  "/help": "nav.help",
+} as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -37,7 +48,7 @@ export function SiteHeader() {
           <Logo />
           <span className="hidden items-center gap-2 rounded-full border bg-elevated px-3 py-1 text-xs font-semibold text-muted md:inline-flex">
             <span className="live-dot inline-block h-2 w-2 rounded-full bg-success" aria-hidden />
-            Serving Dhanbad
+            {t("header.serving")}
           </span>
         </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
@@ -52,29 +63,30 @@ export function SiteHeader() {
                   : "text-muted hover:bg-elevated hover:text-ink"
               }`}
             >
-              {item.label}
+              {t(navLabelKeys[item.href as keyof typeof navLabelKeys] ?? "nav.home")}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <LanguageToggle />
           <NotificationsBell />
           <Link
             href="/cart"
-            aria-label="Cart"
+            aria-label={t("nav.cart")}
             className="flex h-10 w-10 items-center justify-center rounded-full border bg-elevated text-muted transition-colors hover:text-ink sm:hidden"
           >
             <ShoppingCart size={17} aria-hidden />
           </Link>
           <Link
             href="/account"
-            aria-label="My account"
+            aria-label={t("header.myAccount")}
             className="flex h-10 w-10 items-center justify-center rounded-full border bg-elevated text-muted transition-colors hover:text-ink sm:hidden"
           >
             <User size={17} aria-hidden />
           </Link>
-          <Link href="/cart" className="btn-secondary hidden sm:inline-flex">Cart</Link>
-          <Link href="/account" className="btn-secondary hidden sm:inline-flex">My account</Link>
-          <ButtonLink href="/service-area" className="hidden sm:inline-flex">Check service area</ButtonLink>
+          <Link href="/cart" className="btn-secondary hidden sm:inline-flex">{t("nav.cart")}</Link>
+          <Link href="/account" className="btn-secondary hidden sm:inline-flex">{t("header.myAccount")}</Link>
+          <ButtonLink href="/service-area" className="hidden sm:inline-flex">{t("header.checkArea")}</ButtonLink>
         </div>
       </div>
     </header>

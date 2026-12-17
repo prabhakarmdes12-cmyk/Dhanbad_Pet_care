@@ -1,8 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PawGlyph } from "@/components/art/paw-divider";
 import { publicConfig } from "@/config/public";
-import { trustLine } from "@/config/home-content";
+import { useLanguage } from "@/components/i18n/language-provider";
 
 function PawDot() {
   return (
@@ -13,10 +15,11 @@ function PawDot() {
 }
 
 /**
- * TrustStrip — slow marquee of the localities we serve, plus the
- * standing trust line. Pauses on hover; static under reduced motion.
+ * TrustStrip — slow marquee of the localities we serve + manual
+ * confirmation promise. Pauses on hover; static under reduced motion.
  */
 export function TrustStrip() {
+  const { t } = useLanguage();
   const areas = publicConfig.coverage.candidateAreas;
   const run = (key: string, hidden: boolean) => (
     <div key={key} className="flex items-center" aria-hidden={hidden || undefined}>
@@ -33,12 +36,12 @@ export function TrustStrip() {
     <section className="border-b bg-surface py-6">
       <div className="container-shell">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted">Where we work</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-muted">{t("trust.where")}</p>
           <Link
             href="/service-area"
             className="group inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
           >
-            Check your address
+            {t("trust.check")}
             <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </div>
@@ -49,8 +52,9 @@ export function TrustStrip() {
           </div>
         </div>
         <p className="mt-3 text-center text-xs font-semibold uppercase tracking-wider text-muted sm:text-sm">
-          {trustLine}
+          {t("trust.line")}
         </p>
+        <p className="mt-1 text-center text-xs text-muted">{t("trust.manual")}</p>
       </div>
     </section>
   );

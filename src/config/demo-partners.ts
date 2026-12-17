@@ -13,6 +13,8 @@ export type DemoVet = {
   modes: ("clinic" | "home")[];
   feeInr: number;
   demo: true;
+  /** Set only after real credential verification — none today (honest empty state). */
+  verified?: true;
 };
 
 export const demoVets: DemoVet[] = [

@@ -1,36 +1,35 @@
 import { Hero } from "@/components/home/hero";
 import { TrustStrip } from "@/components/home/trust-strip";
 import { Services } from "@/components/home/services";
+import { VerifiedPartners } from "@/components/home/verified-partners";
 import { HowItWorks } from "@/components/home/how-it-works";
+import { WhatWeAre } from "@/components/home/what-we-are";
+import { PolicyBlocks } from "@/components/ui/policy-blocks";
 import { SafetyCommunity } from "@/components/home/safety-community";
 import { Cta } from "@/components/home/cta";
 import { PawDivider } from "@/components/art/paw-divider";
-import { Reveal } from "@/components/ui/reveal";
-import { transparencyNote } from "@/config/home-content";
-import Link from "next/link";
+import { LocalBusinessLd } from "@/components/seo/local-business-ld";
+import { TransparencyNote } from "@/components/home/transparency";
 
 export default function Home() {
   return (
     <>
+      <LocalBusinessLd />
       <Hero />
       <TrustStrip />
       <Services />
-      <PawDivider className="pt-2 pb-10" />
+      <VerifiedPartners />
+      <PawDivider className="pt-8 pb-2" />
       <HowItWorks />
-      <SafetyCommunity />
-      <Cta />
-
-      {/* Transparency note */}
-      <section className="border-t bg-surface py-6">
+      <WhatWeAre />
+      <section className="section pt-8">
         <div className="container-shell">
-          <Reveal className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-sm text-muted">
-            <span>{transparencyNote}</span>
-            <Link href="/about" className="font-semibold text-primary underline underline-offset-4">
-              About the service
-            </Link>
-          </Reveal>
+          <PolicyBlocks />
         </div>
       </section>
+      <SafetyCommunity />
+      <Cta />
+      <TransparencyNote />
     </>
   );
 }

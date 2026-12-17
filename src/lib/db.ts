@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import type { QrReportRecord, QrTagRecord } from "@/lib/qr";
 
 /**
  * File-persisted JSON store (pilot/dev scale).
@@ -125,12 +126,23 @@ type DbShape = {
   appointments: AppointmentRecord[];
   orders: OrderRecord[];
   leads: LeadRecord[];
+  qrTags: QrTagRecord[];
+  qrReports: QrReportRecord[];
 };
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
-const EMPTY: DbShape = { users: [], otps: [], pets: [], appointments: [], orders: [], leads: [] };
+const EMPTY: DbShape = {
+  users: [],
+  otps: [],
+  pets: [],
+  appointments: [],
+  orders: [],
+  leads: [],
+  qrTags: [],
+  qrReports: [],
+};
 
 async function readDb(): Promise<DbShape> {
   try {
@@ -143,6 +155,8 @@ async function readDb(): Promise<DbShape> {
       appointments: parsed.appointments ?? [],
       orders: parsed.orders ?? [],
       leads: parsed.leads ?? [],
+      qrTags: parsed.qrTags ?? [],
+      qrReports: parsed.qrReports ?? [],
     };
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
@@ -289,6 +303,36 @@ export const db = {
       queryDb((d) => [...d.leads].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
     countSince: (sinceIso: string) =>
       queryDb((d) => d.leads.filter((l) => l.createdAt >= sinceIso).length),
+  },
+  qrTags: {
+    list: () =>
+      queryDb((d) => [...d.qrTags].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+    findByCode: (code: string) =>
+      queryDb((d) => d.qrTags.find((t) => t.code === code) ?? null),
+    allCodes: () => queryDb((d) => new Set(d.qrTags.map((t) => t.code))),
+    create: (tag: QrTagRecord) =>
+      mutateDb((d) => {
+        d.qrTags.push(tag);
+        return tag;
+      }),
+    deactivate: (code: string) =>
+      mutateDb((d) => {
+        const t = d.qrTags.find((x) => x.code === code);
+        if (!t) return null;
+        t.active = false;
+        return t;
+      }),
+  },
+  qrReports: {
+    create: (report: QrReportRecord) =>
+      mutateDb((d) => {
+        d.qrReports.push(report);
+        return report;
+      }),
+    listForCode: (code: string) =>
+      queryDb((d) => d.qrReports.filter((r) => r.code === code)),
+    listAll: () =>
+      queryDb((d) => [...d.qrReports].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
   },
   otps: {
     /** Keep at most one live challenge per user+purpose. */

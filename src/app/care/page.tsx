@@ -4,6 +4,7 @@ import { ArrowRight, Building2, House, ShieldCheck } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { PageBanner } from "@/components/ui/page-banner";
 import { StateCard } from "@/components/ui/state-card";
+import { PolicyBlocks } from "@/components/ui/policy-blocks";
 import { demoVets } from "@/config/demo-partners";
 
 export const metadata: Metadata = { title: "Care" };
@@ -134,6 +135,10 @@ export default function CarePage() {
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="mt-10">
+        <PolicyBlocks />
       </div>
     </>
   );

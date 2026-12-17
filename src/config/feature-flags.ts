@@ -6,6 +6,8 @@ export const featureFlags = {
   reorder: false,
   onlinePayments: false,
   partnerPortal: false,
+  referralProgram: false, // Phase 8: referral slot renders only when flipped (stays off)
+  communityQr: false, // Phase 9: community QR tags MVP (flips true at Phase 9 gate)
 } as const;
 
 export type FeatureFlag = keyof typeof featureFlags;

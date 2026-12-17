@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/ui/page-shell";
+import { PolicyBlocks } from "@/components/ui/policy-blocks";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ShopCatalogue } from "./catalogue";
 
@@ -32,6 +33,8 @@ export default function ShopPage() {
           </p>
         </div>
       </div>
+
+      <PolicyBlocks className="mt-8" />
     </PageShell>
   );
 }

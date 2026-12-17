@@ -109,6 +109,19 @@ const en = {
   "footer.phone": "Phone/WhatsApp",
   "footer.email": "Email",
   "footer.payNote": "Pay on delivery only.",
+  // Lead capture (Phase 8)
+  "lead.name": "Your name",
+  "lead.contact": "Phone or WhatsApp",
+  "lead.locality": "Locality in Dhanbad",
+  "lead.interest": "I am a",
+  "lead.message": "Message (optional)",
+  "lead.consent": "I agree to be contacted about this request. No sensitive data is collected on this form.",
+  "lead.submit": "Submit",
+  "lead.success": "Thanks! We'll get back to you shortly.",
+  "lead.again": "Submit another",
+  "lead.error": "Something went wrong — please check the form and try again.",
+  "lead.waitlistTitle": "Not covered yet? Join the waitlist",
+  "lead.waitlistBody": "Tell us your locality — we'll contact you as coverage opens there.",
 };
 
 const hi: Partial<Record<keyof typeof en, string>> = {
@@ -212,6 +225,19 @@ const hi: Partial<Record<keyof typeof en, string>> = {
   "footer.phone": "फ़ोन/WhatsApp",
   "footer.email": "ईमेल",
   "footer.payNote": "केवल डिलीवरी पर भुगतान।",
+  // Lead capture (Phase 8)
+  "lead.name": "आपका नाम",
+  "lead.contact": "फ़ोन या WhatsApp",
+  "lead.locality": "धनबाद में इलाका",
+  "lead.interest": "मैं हूँ",
+  "lead.message": "संदेश (वैकल्पिक)",
+  "lead.consent": "इस अनुरोध के बारे में संपर्क किए जाने से सहमत हूँ। इस फ़ॉर्म पर कोई संवेदनशील डेटा नहीं लिया जाता।",
+  "lead.submit": "भेजें",
+  "lead.success": "धन्यवाद! हम जल्द ही आपसे संपर्क करेंगे।",
+  "lead.again": "एक और भेजें",
+  "lead.error": "कुछ गड़बड़ हुई — फ़ॉर्म जाँचकर दोबारा कोशिश करें।",
+  "lead.waitlistTitle": "अभी कवरेज में नहीं? प्रतीक्षा सूची में जुड़ें",
+  "lead.waitlistBody": "अपना इलाका बताएं — वहाँ सेवा खुलते ही हम आपसे संपर्क करेंगे।",
 };
 
 export const strings: Record<Lang, Record<keyof typeof en, string>> = {

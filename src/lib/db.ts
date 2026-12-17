@@ -103,18 +103,34 @@ export type OrderRecord = {
   updatedAt: string;
 };
 
+export type LeadKind = "coverage" | "partner" | "species";
+
+export type LeadRecord = {
+  id: string;
+  kind: LeadKind;
+  detail: string | null; // partner type / species, per kind
+  locality: string;
+  name: string;
+  contact: string;
+  message: string | null;
+  source: string; // page the form lived on
+  status: "new";
+  createdAt: string;
+};
+
 type DbShape = {
   users: UserRecord[];
   otps: OtpRecord[];
   pets: PetRecord[];
   appointments: AppointmentRecord[];
   orders: OrderRecord[];
+  leads: LeadRecord[];
 };
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
-const EMPTY: DbShape = { users: [], otps: [], pets: [], appointments: [], orders: [] };
+const EMPTY: DbShape = { users: [], otps: [], pets: [], appointments: [], orders: [], leads: [] };
 
 async function readDb(): Promise<DbShape> {
   try {
@@ -126,6 +142,7 @@ async function readDb(): Promise<DbShape> {
       pets: parsed.pets ?? [],
       appointments: parsed.appointments ?? [],
       orders: parsed.orders ?? [],
+      leads: parsed.leads ?? [],
     };
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
@@ -261,6 +278,17 @@ export const db = {
         Object.assign(o, patch, { updatedAt: new Date().toISOString() });
         return o;
       }),
+  },
+  leads: {
+    create: (lead: LeadRecord) =>
+      mutateDb((d) => {
+        d.leads.push(lead);
+        return lead;
+      }),
+    list: () =>
+      queryDb((d) => [...d.leads].sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+    countSince: (sinceIso: string) =>
+      queryDb((d) => d.leads.filter((l) => l.createdAt >= sinceIso).length),
   },
   otps: {
     /** Keep at most one live challenge per user+purpose. */

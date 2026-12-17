@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { ReferralSlot } from "@/components/account/referral-slot";
 import { SplitAuthShell } from "@/components/ui/split-auth-shell";
 import { StatTile } from "@/components/ui/stat-tile";
 import { getSessionUser } from "@/lib/session";
@@ -257,6 +258,8 @@ export default async function AccountPage({
                 <Link href="/help" className="btn-secondary">Help</Link>
               </div>
             </div>
+
+            <ReferralSlot />
 
             <div className="surface-card p-6">
               <h2 className="flex items-center gap-2 text-base font-bold">
